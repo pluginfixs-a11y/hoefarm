@@ -71,7 +71,11 @@ public class ModConfig {
 		if (area == null || area.length < 3) {
 			return null;
 		}
-		return area;
+		int[] defaults = defaultTiers().get(id.toString());
+		if (area[0] < 0 || area[1] < 0 || area[2] < 0) {
+			return defaults;
+		}
+		return new int[]{Math.min(area[0], 8), Math.min(area[1], 3), Math.min(area[2], 3)};
 	}
 
 	public boolean isBlacklisted(net.minecraft.world.level.block.Block block) {

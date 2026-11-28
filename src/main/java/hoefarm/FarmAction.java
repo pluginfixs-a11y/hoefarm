@@ -1,6 +1,7 @@
 package hoefarm;
 
 import hoefarm.mixin.CropBlockAccessor;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -127,9 +128,9 @@ public final class FarmAction {
 
 	private static void run(ServerLevel level, Player player, ItemStack tool, BlockPos origin, int[] area,
 	                        ModConfig cfg, Item seed, Counts counts) {
-		int radius = area[0];
-		int up = area[1];
-		int down = area[2];
+		int radius = Math.max(0, Math.min(area[0], 8));
+		int up = Math.max(0, Math.min(area[1], 3));
+		int down = Math.max(0, Math.min(area[2], 3));
 
 		for (int dx = -radius; dx <= radius; dx++) {
 			for (int dz = -radius; dz <= radius; dz++) {
@@ -189,6 +190,9 @@ public final class FarmAction {
 
 	private static boolean harvest(ServerLevel level, BlockPos pos, BlockState state, Player player,
 	                               ItemStack tool, ModConfig cfg) {
+		if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, level.getBlockEntity(pos))) {
+			return false;
+		}
 		Item seed = seedOf(state);
 		List<ItemStack> drops = Block.getDrops(state, level, pos, null, player, tool);
 
@@ -311,7 +315,10 @@ public final class FarmAction {
 		if (aboveState.isAir()) {
 			return true;
 		}
-		if (!isClearablePlant(aboveState)) {
+		if (!isClearablePlant(aboveState) || !level.mayInteract(player, above)) {
+			return false;
+		}
+		if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, above, aboveState, level.getBlockEntity(above))) {
 			return false;
 		}
 		level.destroyBlock(above, true, player);
