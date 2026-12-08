@@ -1,6 +1,6 @@
 # HoeFarm
 
-Server-side Fabric mod for Minecraft **26.2**. Right-click a field with a hoe: it harvests the ripe crops,
+Server-side Fabric mod for Minecraft **26.3**. Right-click a field with a hoe: it harvests the ripe crops,
 replants them, tills the soil and plants seeds — in one click. Shift-right-click keeps vanilla behaviour
 (one block). Vanilla clients need nothing installed.
 
