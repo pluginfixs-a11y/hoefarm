@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -117,7 +118,8 @@ public final class FarmAction {
 		}
 
 		if (counts.tilled > 0) {
-			server.playSound(null, origin, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+			// 26.3: HOE_TILL хранится как Holder.Reference, а не готовый SoundEvent
+			server.playSound(null, origin, SoundEvents.HOE_TILL.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 		}
 		if (counts.harvested > 0) {
 			server.playSound(null, origin, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -290,7 +292,8 @@ public final class FarmAction {
 
 	private static void give(Player player, ItemStack stack) {
 		if (!player.getInventory().add(stack)) {
-			player.drop(stack, false);
+			// 26.3: drop требует Prediction; клиентской предсказалки у этого дропа нет, он серверный
+			player.drop(stack, false, Prediction.SERVER_ONLY);
 		}
 	}
 
